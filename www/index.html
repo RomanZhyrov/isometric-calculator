@@ -242,7 +242,6 @@ s+='</g>';
 $("iso").innerHTML=s+'</svg>';
 }
 applyTheme();
-applyLanguage();
 sz.addEventListener("change",function(){$("od").value=S[sz.selectedIndex][1];syncR();calc()});
 $("rk").addEventListener("change",function(){syncR();calc()});
 $("r").addEventListener("input",function(){$("rk").value="0";calc()});
@@ -250,7 +249,7 @@ $("r").addEventListener("input",function(){$("rk").value="0";calc()});
 $("pts").addEventListener("input",function(e){var t=e.target;if(t.dataset.i===undefined)return;var i=+t.dataset.i,k=+t.dataset.k,r=t.parentNode.querySelector(".r"),s=t.value,v=s.trim()===""?0:ev(s);E[i]=E[i]||[];E[i][k]=s;if(!isFinite(v)){r.textContent=tr("notCalculated");r.style.color="var(--bad)";return}r.style.color="";r.textContent=resTxt(s);P[i][k]=v;calc()});
 $("pts").addEventListener("click",function(e){var d=e.target.dataset.del;if(d===undefined)return;P.splice(+d,1);E.splice(+d,1);renderPts();calc()});
 $("add").addEventListener("click",function(){var l=P[P.length-1]||[0,0,0];P.push([l[0],l[1],l[2]]);renderPts();calc()});
-$("od").value=S[sz.selectedIndex][1];syncR();renderPts();calc();
+$("od").value=S[sz.selectedIndex][1];syncR();applyLanguage();
 })();
 </script>
 </body>
