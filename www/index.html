@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Изометрия для сборки</title>
+<style>
+:root{--bg:#e8ebee;--card:#f8f9fa;--ink:#16232d;--mute:#5b6b77;--line:#c3cbd2;--mark:#f2c200;--on-mark:#16232d;--bad:#b3261e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10181e;--card:#18232b;--ink:#e6ecf0;--mute:#8fa1ad;--line:#2d3d48;--bad:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10181e;--card:#18232b;--ink:#e6ecf0;--mute:#8fa1ad;--line:#2d3d48;--bad:#ff8a80;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Bahnschrift,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+main{max-width:600px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:22px;margin:4px 0 14px}
+h2{font-size:15px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:13px;color:var(--mute)}
+input,select{width:100%;margin-top:3px;padding:10px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--mark);outline-offset:1px}
+.pt{display:grid;grid-template-columns:26px 1fr 1fr 1fr 36px;gap:6px;align-items:end;margin-bottom:8px}
+.pt .n{font-weight:700;padding-bottom:28px;text-align:center}
+.pt .x{margin-bottom:18px}
+.r{display:block;min-height:16px;font-size:12px;color:var(--mute);margin-top:2px;font-variant-numeric:tabular-nums}
+.pt label{font-size:12px}
+.pt input{padding:9px 6px}
+.x{height:40px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px;font:inherit;cursor:pointer}
+.btn{font:inherit;padding:10px 14px;border:1px solid var(--ink);background:var(--mark);color:var(--on-mark);font-weight:700;border-radius:4px;cursor:pointer;margin-top:4px}
+.hint{font-size:13px;color:var(--mute);margin:8px 0 0}
+.warn{color:var(--bad);font-size:14px;margin:6px 0}
+svg{width:100%;height:auto;display:block;background:var(--bg);border:1px solid var(--line);border-radius:4px}
+.seg{border-top:1px solid var(--line);padding:10px 0}
+.seg .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.seg .h b{font-size:15px}
+.seg .cut{background:var(--mark);color:var(--on-mark);font-weight:700;font-size:20px;padding:2px 8px;border-radius:3px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.seg .d{font-size:13px;color:var(--mute);margin-top:4px;font-variant-numeric:tabular-nums}
+.row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.row span{color:var(--mute);font-size:14px}.row b{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<main>
+<h1>Изометрия для сборки</h1>
+
+<section class="card">
+<h2>Труба</h2>
+<div class="grid">
+<label>Размер (NPS)<select id="size"></select></label>
+<label>Материал<select id="mat"><option value="7.85">Углеродистая сталь</option><option value="7.95">Нержавейка 304/316</option><option value="7.80">Дуплекс</option></select></label>
+<label>Наружный диаметр, мм<input id="od" inputmode="decimal"></label>
+<label>Стенка, мм<input id="wt" inputmode="decimal" value="6.0"></label>
+<label>Радиус отвода<select id="rk"><option value="1">1D (короткий)</option><option value="1.5" selected>1,5D (длинный)</option><option value="3">3D</option><option value="5">5D</option><option value="0">Свой радиус</option></select></label>
+<label>Радиус, мм<input id="r" inputmode="decimal"></label>
+<label>Зазор под сварку, мм<input id="gap" inputmode="decimal" value="2"></label>
+<label>Вычет в начале / в конце, мм<span style="display:flex;gap:6px"><input id="e0" inputmode="decimal" value="0"><input id="e1" inputmode="decimal" value="0"></span></label>
+</div>
+</section>
+
+<section class="card">
+<h2>Точки трассы, мм</h2>
+<div id="pts"></div>
+<button class="btn" id="add">Добавить точку</button>
+<p class="hint">Long — по длине судна, Width — поперёк судна от CL, Up — вверх (минус — вниз). В поле можно писать суммы, например 195+230 или 1200-45+300: результат виден под полем. Точка с поворотом получает отвод.</p>
+</section>
+
+<section class="card">
+<h2>Изометрия</h2>
+<div id="iso"></div>
+<p class="hint">Long ↗, Width ↘, Up ↑. Размеры на рисунке по осям.</p>
+</section>
+
+<section class="card">
+<h2>Резка по сегментам</h2>
+<div id="segs"></div>
+</section>
+
+<section class="card">
+<h2>Сводка</h2>
+<div id="bom"></div>
+</section>
+</main>
+
+<script>
+(function(){
+var S=[["1/2",21.3,12.7],["3/4",26.7,19.05],["1",33.4,25.4],["1 1/4",42.2,31.75],["1 1/2",48.3,38.1],["2",60.3,50.8],["2 1/2",73,63.5],["3",88.9,76.2],["4",114.3,101.6],["5",141.3,127],["6",168.3,152.4],["8",219.1,203.2],["10",273.1,254],["12",323.9,304.8]];
+var P=[[0,0,0],[2000,0,0],[2000,1500,0],[2000,1500,1200],[3500,1500,1200]];
+var $=function(i){return document.getElementById(i)};
+function n(id){var v=parseFloat(String($(id).value).replace(",","."));return isFinite(v)?v:0}
+function f(v,d){if(d===undefined)d=1;return v.toLocaleString("ru-RU",{maximumFractionDigits:d})}
+var E=[];
+function ev(s){s=String(s).replace(/,/g,".").replace(/×/g,"*").replace(/÷/g,"/").replace(/[−–]/g,"-").replace(/\s+/g,"");if(!/^[0-9+\-*\/().]+$/.test(s))return NaN;var i=0;function pe(){var v=pt();while(i<s.length&&(s[i]==="+"||s[i]==="-")){var o=s[i++],w=pt();v=o==="+"?v+w:v-w}return v}function pt(){var v=pf();while(i<s.length&&(s[i]==="*"||s[i]==="/")){var o=s[i++],w=pf();v=o==="*"?v*w:v/w}return v}function pf(){if(s[i]==="-"){i++;return -pf()}if(s[i]==="+"){i++;return pf()}if(s[i]==="("){i++;var v=pe();if(s[i]!==")")return NaN;i++;return v}var m=/^(\d+\.?\d*|\.\d+)/.exec(s.slice(i));if(!m)return NaN;i+=m[0].length;return parseFloat(m[0])}var r=pe();return i===s.length&&isFinite(r)?r:NaN}
+function resTxt(s){var v=ev(s);return /[0-9)][+\-*\/×÷]/.test(String(s).replace(/\s+/g,""))&&isFinite(v)?"= "+f(v,2):""}
+var sz=$("size");
+S.forEach(function(s,i){var o=document.createElement("option");o.value=i;o.textContent=s[0]+"\u2033 (OD "+String(s[1]).replace(".",",")+")";sz.appendChild(o)});
+sz.value=8;
+function syncR(){var k=parseFloat($("rk").value);if(k>0)$("r").value=+(k*S[sz.selectedIndex][2]).toFixed(1)}
+function rad(){return n("r")}
+function renderPts(){
+var h="";
+P.forEach(function(p,i){
+h+='<div class="pt"><div class="n">'+(i+1)+'</div>'+["Long","Width","Up"].map(function(a,k){return '<label>'+a+'<input inputmode="text" autocomplete="off" data-i="'+i+'" data-k="'+k+'" value="'+((E[i]&&E[i][k]!==undefined)?E[i][k]:p[k])+'"><small class="r">'+((E[i]&&E[i][k]!==undefined)?resTxt(E[i][k]):"")+'</small></label>'}).join("")+'<button class="x" data-del="'+i+'" aria-label="Удалить точку '+(i+1)+'">✕</button></div>'});
+$("pts").innerHTML=h;
+}
+function lenv(a,b){var d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]];return{d:d,L:Math.sqrt(d[0]*d[0]+d[1]*d[1]+d[2]*d[2])}}
+function calc(){
+var od=n("od"),t=n("wt"),rho=parseFloat($("mat").value),R=rad(),g=n("gap"),e0=n("e0"),e1=n("e1");
+var wm=Math.PI*(od-t)*t*rho/1000;
+if(P.length<2){$("segs").innerHTML='<p class="warn">Нужно минимум две точки.</p>';$("iso").innerHTML="";$("bom").innerHTML="";return}
+var sg=[],warn=[];
+for(var i=0;i<P.length-1;i++){var s=lenv(P[i],P[i+1]);sg.push(s);if(s.L<0.01)warn.push("Точки "+(i+1)+" и "+(i+2)+" совпадают.")}
+var fit=[];
+for(var j=1;j<P.length-1;j++){
+var a=sg[j-1],b=sg[j];if(a.L<0.01||b.L<0.01){fit[j]=null;continue}
+var c=(a.d[0]*b.d[0]+a.d[1]*b.d[1]+a.d[2]*b.d[2])/(a.L*b.L);c=Math.max(-1,Math.min(1,c));
+var th=Math.acos(c)*180/Math.PI;
+if(th>175)warn.push("В точке "+(j+1)+" трасса разворачивается назад.");
+var lab=th<0.5?"прямо":Math.abs(th-90)<0.5?"90°":Math.abs(th-45)<0.5?"45°":f(th,1)+"°";
+fit[j]={th:th,tk:th<0.5?0:R*Math.tan(th*Math.PI/360),lab:lab}}
+var html="",tot=0,cnt={};
+sg.forEach(function(s,i){
+var d0=i===0?e0:(fit[i]?fit[i].tk:0),d1=i===sg.length-1?e1:(fit[i+1]?fit[i+1].tk:0);
+var cut=s.L-d0-d1-2*g;tot+=Math.max(cut,0);
+html+='<div class="seg"><div class="h"><b>Сегмент '+(i+1)+': точки '+(i+1)+'–'+(i+2)+'</b><span class="cut">'+f(cut,1)+'</span></div>'+
+'<div class="d">По осям '+f(s.L,1)+' · Δ Long '+f(s.d[0],0)+', Width '+f(s.d[1],0)+', Up '+f(s.d[2],0)+'</div>'+
+'<div class="d">Вычет '+f(d0,1)+' + '+f(d1,1)+' · зазоры 2×'+f(g,1)+'</div>'+(cut<=0?'<div class="warn">Сегмент короче вычетов.</div>':'')+'</div>'});
+$("segs").innerHTML=(warn.length?warn.map(function(w){return '<p class="warn">'+w+'</p>'}).join(""):"")+html;
+fit.forEach(function(x){if(x&&x.th>=0.5)cnt[x.lab]=(cnt[x.lab]||0)+1});
+var b='<div class="row"><span>Труба, длина резов</span><b>'+f(tot/1000,3)+' м</b></div><div class="row"><span>Масса труб</span><b>'+f(tot/1000*wm,1)+' кг</b></div>';
+Object.keys(cnt).forEach(function(k){b+='<div class="row"><span>Отводы '+k+'</span><b>'+cnt[k]+' шт</b></div>'});
+b+='<div class="row"><span>Сегментов</span><b>'+sg.length+'</b></div>';
+$("bom").innerHTML=b;
+iso(sg,fit);
+}
+function iso(sg,fit){
+var q=P.map(function(p){return[0.866*(p[0]+p[1]),0.5*(p[1]-p[0])-p[2]]});
+var x0=1e18,x1=-1e18,y0=1e18,y1=-1e18;
+q.forEach(function(a){x0=Math.min(x0,a[0]);x1=Math.max(x1,a[0]);y0=Math.min(y0,a[1]);y1=Math.max(y1,a[1])});
+var w=Math.max(x1-x0,1),h=Math.max(y1-y0,1),m=Math.max(w,h),pad=m*0.14,fs=m/20;
+var vb=[x0-pad,y0-pad,w+2*pad,h+2*pad].map(function(v){return v.toFixed(1)}).join(" ");
+var s='<svg viewBox="'+vb+'" role="img" aria-label="Изометрия трассы"><polyline fill="none" stroke="var(--ink)" stroke-width="'+(fs/7)+'" stroke-linejoin="round" points="'+q.map(function(a){return a[0].toFixed(1)+","+a[1].toFixed(1)}).join(" ")+'"/>';
+sg.forEach(function(g,i){var mx=(q[i][0]+q[i+1][0])/2,my=(q[i][1]+q[i+1][1])/2;
+s+='<text x="'+mx.toFixed(1)+'" y="'+(my-fs*0.45).toFixed(1)+'" font-size="'+(fs*0.8)+'" text-anchor="middle" fill="var(--ink)" stroke="var(--bg)" stroke-width="'+(fs/5)+'" paint-order="stroke" font-family="Bahnschrift,system-ui,sans-serif">'+f(g.L,0)+'</text>'});
+q.forEach(function(a,i){
+s+='<circle cx="'+a[0].toFixed(1)+'" cy="'+a[1].toFixed(1)+'" r="'+(fs*0.42)+'" fill="var(--mark)" stroke="var(--ink)" stroke-width="'+(fs/14)+'"/><text x="'+a[0].toFixed(1)+'" y="'+(a[1]+fs*0.17).toFixed(1)+'" font-size="'+(fs*0.5)+'" text-anchor="middle" font-weight="700" fill="#16232d" font-family="Bahnschrift,system-ui,sans-serif">'+(i+1)+'</text>';
+if(fit[i]&&fit[i].th>=0.5)s+='<text x="'+(a[0]+fs*0.65).toFixed(1)+'" y="'+(a[1]+fs*1.25).toFixed(1)+'" font-size="'+(fs*0.7)+'" fill="var(--mute)" stroke="var(--bg)" stroke-width="'+(fs/5)+'" paint-order="stroke" font-family="Bahnschrift,system-ui,sans-serif">'+fit[i].lab+'</text>'});
+$("iso").innerHTML=s+'</svg>';
+}
+sz.addEventListener("change",function(){$("od").value=S[sz.selectedIndex][1];syncR();calc()});
+$("rk").addEventListener("change",function(){syncR();calc()});
+$("r").addEventListener("input",function(){$("rk").value="0";calc()});
+["mat","od","wt","gap","e0","e1"].forEach(function(id){$(id).addEventListener("input",calc)});
+$("pts").addEventListener("input",function(e){var t=e.target;if(t.dataset.i===undefined)return;var i=+t.dataset.i,k=+t.dataset.k,r=t.parentNode.querySelector(".r"),s=t.value,v=s.trim()===""?0:ev(s);E[i]=E[i]||[];E[i][k]=s;if(!isFinite(v)){r.textContent="не считается";r.style.color="var(--bad)";return}r.style.color="";r.textContent=resTxt(s);P[i][k]=v;calc()});
+$("pts").addEventListener("click",function(e){var d=e.target.dataset.del;if(d===undefined)return;P.splice(+d,1);E.splice(+d,1);renderPts();calc()});
+$("add").addEventListener("click",function(){var l=P[P.length-1]||[0,0,0];P.push([l[0],l[1],l[2]]);renderPts();calc()});
+$("od").value=S[sz.selectedIndex][1];syncR();renderPts();calc();
+})();
+</script>
+</body>
+</html>
