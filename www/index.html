@@ -43,13 +43,23 @@ svg{width:100%;height:auto;display:block;background:var(--bg);border:1px solid v
 #menuPanel{position:fixed;z-index:19;top:calc(env(safe-area-inset-top,0px) + 56px);left:12px;min-width:170px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:6px;box-shadow:0 5px 18px #0003}
 #menuPanel[hidden]{display:none}
 #exitButton{display:block;width:100%;padding:11px 12px;border:0;border-radius:4px;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
-#exitButton:active{background:var(--bg)}
+#exitButton:active,#settingsButton:active{background:var(--bg)}
+#settingsButton{display:block;width:100%;padding:11px 12px;border:0;border-radius:4px;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+#settingsPage{max-width:600px;margin:0 auto;padding:58px 14px 40px}
+#settingsPage[hidden]{display:none}
+.settingsHead{display:flex;align-items:center;gap:12px;margin:4px 0 18px}
+#settingsBack{width:42px;height:42px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit;font-size:22px;cursor:pointer}
+.settingsHead h1{margin:0}
+.settingRow{padding:13px 0;border-top:1px solid var(--line)}
+.settingRow b{display:block;font-size:16px}
+.settingRow small{display:block;color:var(--mute);margin-top:3px;font-size:13px}
 </style>
 </head>
 <body>
 <button id="menuButton" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="menuPanel">☰</button>
 <nav id="menuPanel" hidden aria-label="Меню приложения">
 <button id="exitButton" type="button">Выход</button>
+<button id="settingsButton" type="button">Настройки</button>
 </nav>
 <main>
 <h1>Изометрия для сборки</h1>
@@ -91,6 +101,17 @@ svg{width:100%;height:auto;display:block;background:var(--bg);border:1px solid v
 <div id="bom"></div>
 </section>
 </main>
+<section id="settingsPage" hidden>
+<div class="settingsHead">
+<button id="settingsBack" type="button" aria-label="Назад">←</button>
+<h1>Настройки</h1>
+</div>
+<section class="card">
+<h2>Основные настройки</h2>
+<div class="settingRow"><b>Язык</b><small>Выбор языка приложения — добавим здесь.</small></div>
+<div class="settingRow"><b>Фон экрана</b><small>Выбор светлой или тёмной темы — добавим здесь.</small></div>
+</section>
+</section>
 
 <script>
 (function(){
@@ -109,9 +130,15 @@ menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false");
 document.addEventListener("keydown",function(e){
 if(e.key==="Escape"){menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false");}
 });
+var mainPage=document.querySelector("main");
+var settingsPage=document.getElementById("settingsPage");
+function closeSettings(){settingsPage.hidden=true;mainPage.hidden=false;}
+function openSettings(){menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false");mainPage.hidden=true;settingsPage.hidden=false;}
+document.getElementById("settingsButton").addEventListener("click",openSettings);
+document.getElementById("settingsBack").addEventListener("click",closeSettings);
 var appPlugin=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
 if(appPlugin&&typeof appPlugin.addListener==="function"){
-appPlugin.addListener("backButton",function(){appPlugin.exitApp();});
+appPlugin.addListener("backButton",function(){if(!settingsPage.hidden){closeSettings();}else{appPlugin.exitApp();}});
 }
 document.getElementById("exitButton").addEventListener("click",function(){
 menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false");
