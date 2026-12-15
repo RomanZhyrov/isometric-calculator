@@ -12,7 +12,7 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Bahnschrift,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
-main{max-width:600px;margin:0 auto;padding:16px 14px 40px}
+main{max-width:600px;margin:0 auto;padding:58px 14px 40px}
 h1{font-size:22px;margin:4px 0 14px}
 h2{font-size:15px;margin:0 0 10px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:14px}
@@ -38,6 +38,12 @@ svg{width:100%;height:auto;display:block;background:var(--bg);border:1px solid v
 .seg .d{font-size:13px;color:var(--mute);margin-top:4px;font-variant-numeric:tabular-nums}
 .row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
 .row span{color:var(--mute);font-size:14px}.row b{font-variant-numeric:tabular-nums}
+
+#menuButton{position:fixed;z-index:20;top:calc(env(safe-area-inset-top,0px) + 8px);left:12px;width:42px;height:42px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font-size:24px;line-height:1;cursor:pointer;box-shadow:0 2px 8px #0002}
+#menuPanel{position:fixed;z-index:19;top:calc(env(safe-area-inset-top,0px) + 56px);left:12px;min-width:170px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:6px;box-shadow:0 5px 18px #0003}
+#menuPanel[hidden]{display:none}
+#exitButton{display:block;width:100%;padding:11px 12px;border:0;border-radius:4px;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+#exitButton:active{background:var(--bg)}
 </style>
 </head>
 <body>
