@@ -129,6 +129,7 @@ document.querySelectorAll("[data-i18n-aria]").forEach(function(el){el.setAttribu
 $("menuButton").setAttribute("aria-label",tr("openMenu"));
 $("menuPanel").setAttribute("aria-label",tr("menuLabel"));
 $("languageSelect").value=LANG;
+$("languageSelect").setAttribute("aria-label",tr("language"));
 $("routeHint").textContent=tr("routeHint");
 renderPts();calc();
 }
@@ -179,7 +180,7 @@ function rad(){return n("r")}
 function renderPts(){
 var h="";
 P.forEach(function(p,i){
-h+='<div class="pt"><div class="n">'+(i+1)+'</div>'+["Long","Width","Up"].map(function(a,k){return '<label>'+a+'<input inputmode="text" autocomplete="off" data-i="'+i+'" data-k="'+k+'" value="'+((E[i]&&E[i][k]!==undefined)?E[i][k]:p[k])+'"><small class="r">'+((E[i]&&E[i][k]!==undefined)?resTxt(E[i][k]):"")+'</small></label>'}).join("")+'<button class="x" data-del="'+i+'" aria-label="'+tr("deletePoint")+' '+(i+1)+'">✕</button></div>'});
+h+='<div class="pt"><div class="n">'+(i+1)+'</div>'+["Long","Width",tr("up")].map(function(a,k){return '<label>'+a+'<input inputmode="text" autocomplete="off" data-i="'+i+'" data-k="'+k+'" value="'+((E[i]&&E[i][k]!==undefined)?E[i][k]:p[k])+'"><small class="r">'+((E[i]&&E[i][k]!==undefined)?resTxt(E[i][k]):"")+'</small></label>'}).join("")+'<button class="x" data-del="'+i+'" aria-label="'+tr("deletePoint")+' '+(i+1)+'">✕</button></div>'});
 $("pts").innerHTML=h;
 }
 function lenv(a,b){var d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]];return{d:d,L:Math.sqrt(d[0]*d[0]+d[1]*d[1]+d[2]*d[2])}}
@@ -206,7 +207,7 @@ html+='<div class="seg"><div class="h"><b>'+tr("segment")+' '+(i+1)+': '+tr("poi
 '<div class="d">'+tr("deduction")+' '+f(d0,1)+' + '+f(d1,1)+' · '+tr("gaps")+' 2×'+f(g,1)+'</div>'+(cut<=0?'<div class="warn">'+tr("segmentShort")+'</div>':'')+'</div>'});
 $("segs").innerHTML=(warn.length?warn.map(function(w){return '<p class="warn">'+w+'</p>'}).join(""):"")+html;
 fit.forEach(function(x){if(x&&x.th>=0.5)cnt[x.lab]=(cnt[x.lab]||0)+1});
-var b='<div class="row"><span>'+tr("pipeCutLength")+'</span><b>'+f(tot/1000,3)+' м</b></div><div class="row"><span>'+tr("pipeMass")+'</span><b>'+f(tot/1000*wm,1)+' кг</b></div>';
+var b='<div class="row"><span>'+tr("pipeCutLength")+'</span><b>'+f(tot/1000,3)+(LANG==="en"?" m":" м")+'</b></div><div class="row"><span>'+tr("pipeMass")+'</span><b>'+f(tot/1000*wm,1)+(LANG==="en"?" kg":" кг")+'</b></div>';
 Object.keys(cnt).forEach(function(k){b+='<div class="row"><span>'+tr("elbows")+' '+k+'</span><b>'+cnt[k]+' '+tr("pieces")+'</b></div>'});
 b+='<div class="row"><span>'+tr("segments")+'</span><b>'+sg.length+'</b></div>';
 $("bom").innerHTML=b;
@@ -237,7 +238,7 @@ sz.addEventListener("change",function(){$("od").value=S[sz.selectedIndex][1];syn
 $("rk").addEventListener("change",function(){syncR();calc()});
 $("r").addEventListener("input",function(){$("rk").value="0";calc()});
 ["mat","od","wt","gap","e0","e1"].forEach(function(id){$(id).addEventListener("input",calc)});
-$("pts").addEventListener("input",function(e){var t=e.target;if(t.dataset.i===undefined)return;var i=+t.dataset.i,k=+t.dataset.k,r=t.parentNode.querySelector(".r"),s=t.value,v=s.trim()===""?0:ev(s);E[i]=E[i]||[];E[i][k]=s;if(!isFinite(v)){r.textContent="не считается";r.style.color="var(--bad)";return}r.style.color="";r.textContent=resTxt(s);P[i][k]=v;calc()});
+$("pts").addEventListener("input",function(e){var t=e.target;if(t.dataset.i===undefined)return;var i=+t.dataset.i,k=+t.dataset.k,r=t.parentNode.querySelector(".r"),s=t.value,v=s.trim()===""?0:ev(s);E[i]=E[i]||[];E[i][k]=s;if(!isFinite(v)){r.textContent=tr("notCalculated");r.style.color="var(--bad)";return}r.style.color="";r.textContent=resTxt(s);P[i][k]=v;calc()});
 $("pts").addEventListener("click",function(e){var d=e.target.dataset.del;if(d===undefined)return;P.splice(+d,1);E.splice(+d,1);renderPts();calc()});
 $("add").addEventListener("click",function(){var l=P[P.length-1]||[0,0,0];P.push([l[0],l[1],l[2]]);renderPts();calc()});
 $("od").value=S[sz.selectedIndex][1];syncR();renderPts();calc();
