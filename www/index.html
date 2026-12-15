@@ -133,7 +133,7 @@ $("languageSelect").setAttribute("aria-label",tr("language"));
 $("routeHint").textContent=tr("routeHint");
 renderPts();calc();
 }
-$("languageSelect").addEventListener("change",function(){LANG=this.value;localStorage.setItem("isoCalcLanguage",LANG);applyLanguage();});
+document.getElementById("languageSelect").addEventListener("change",function(){LANG=this.value;localStorage.setItem("isoCalcLanguage",LANG);applyLanguage();});
 var menuButton=document.getElementById("menuButton");
 var menuPanel=document.getElementById("menuPanel");
 menuButton.addEventListener("click",function(){
